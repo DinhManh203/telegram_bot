@@ -236,14 +236,14 @@ export function TransactionsTab({
       <TransactionForm onAdded={onAdded} />
 
       <Card>
-        <CardHeader className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle className="text-sm sm:text-base">
             Dữ liệu Sổ Chi Tiêu — Tháng {String(month).padStart(2, "0")}/
             {year} ({filtered.length})
           </CardTitle>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
               <Select
                 value={String(month)}
                 onValueChange={(v) => {
