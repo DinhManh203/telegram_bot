@@ -214,7 +214,7 @@ export function WalletApp({
       )}
 
       <Tabs defaultValue="transactions" className="w-full">
-        <TabsList className="grid h-10 w-full grid-cols-2 sm:inline-flex sm:h-8 sm:w-auto">
+        <TabsList className="grid h-10 w-full grid-cols-2 md:inline-flex md:h-8 md:w-auto">
           <TabsTrigger value="transactions" className="text-xs sm:text-sm">
             Sổ Chi Tiêu ({monthTransactions.length})
           </TabsTrigger>

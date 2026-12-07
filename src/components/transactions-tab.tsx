@@ -236,14 +236,14 @@ export function TransactionsTab({
       <TransactionForm onAdded={onAdded} />
 
       <Card>
-        <CardHeader className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="flex flex-col items-stretch gap-2.5 lg:flex-row lg:items-center lg:justify-between">
           <CardTitle className="text-sm sm:text-base">
             Dữ liệu Sổ Chi Tiêu — Tháng {String(month).padStart(2, "0")}/
             {year} ({filtered.length})
           </CardTitle>
 
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+          <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:w-auto lg:flex-row lg:items-center">
+            <div className="grid w-full grid-cols-2 gap-2 sm:col-span-2 lg:flex lg:w-auto lg:items-center">
               <Select
                 value={String(month)}
                 onValueChange={(v) => {
@@ -253,7 +253,7 @@ export function TransactionsTab({
                   }
                 }}
               >
-                <SelectTrigger className="w-full sm:w-28">
+                <SelectTrigger className="w-full lg:w-28">
                   <SelectValue>{`Tháng ${month}`}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -274,7 +274,7 @@ export function TransactionsTab({
                   }
                 }}
               >
-                <SelectTrigger className="w-full sm:w-24">
+                <SelectTrigger className="w-full lg:w-24">
                   <SelectValue>{String(year)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -287,7 +287,7 @@ export function TransactionsTab({
               </Select>
             </div>
 
-            <div className="relative w-full sm:w-52">
+            <div className="relative w-full lg:w-52">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
@@ -296,7 +296,7 @@ export function TransactionsTab({
                   setVisibleLimit(PAGE_SIZE);
                 }}
                 placeholder="Tìm mã GD, mô tả..."
-                className="pl-8"
+                className="w-full pl-8"
               />
             </div>
 
@@ -307,7 +307,7 @@ export function TransactionsTab({
                 setVisibleLimit(PAGE_SIZE);
               }}
             >
-              <SelectTrigger className="w-full sm:w-32">
+              <SelectTrigger className="w-full lg:w-32">
                 <SelectValue>
                   {typeFilter === "ALL" ? "Tất cả" : typeFilter}
                 </SelectValue>

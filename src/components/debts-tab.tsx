@@ -254,7 +254,7 @@ const DebtForm = memo(function DebtForm({
             <div className="flex justify-end pt-1">
               <Button
                 type="submit"
-                className="h-10 w-full sm:h-9 sm:w-auto"
+                className="h-10 w-full md:h-9 md:w-auto"
                 disabled={submitting}
               >
                 <Plus className="size-4" />
@@ -449,13 +449,13 @@ export function DebtsTab({
       <DebtForm defaultDateTime={defaultDateTime} onAdded={onAdded} />
 
       <Card>
-        <CardHeader className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="flex flex-col items-stretch gap-2.5 lg:flex-row lg:items-center lg:justify-between">
           <CardTitle className="text-sm sm:text-base">
             Dữ liệu Sổ Ghi Nợ ({filtered.length})
           </CardTitle>
 
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative w-full sm:w-56">
+          <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-[1fr_180px] lg:flex lg:w-auto lg:flex-row lg:items-center">
+            <div className="relative w-full lg:w-56">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
@@ -464,7 +464,7 @@ export function DebtsTab({
                   setVisibleLimit(PAGE_SIZE);
                 }}
                 placeholder="Tìm mã GD, tên, ghi chú..."
-                className="pl-8"
+                className="w-full pl-8"
               />
             </div>
 
@@ -475,7 +475,7 @@ export function DebtsTab({
                 setVisibleLimit(PAGE_SIZE);
               }}
             >
-              <SelectTrigger className="w-full sm:w-36">
+              <SelectTrigger className="w-full lg:w-36">
                 <SelectValue>
                   {statusFilter === "UNPAID"
                     ? "Chưa trả"
