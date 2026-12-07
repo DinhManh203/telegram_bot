@@ -4,10 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  ArrowDownRight,
-  ArrowUpRight,
   ExternalLink,
-  HandCoins,
   LogOut,
   RefreshCw,
   Wallet,
@@ -16,16 +13,8 @@ import { toast } from "sonner";
 import { DebtsTab } from "@/components/debts-tab";
 import { TransactionsTab } from "@/components/transactions-tab";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatAmount, parseDateParts } from "@/lib/format";
+import { parseDateParts } from "@/lib/format";
 import type {
   DebtRecord,
   DebtUpdateItem,
@@ -113,9 +102,7 @@ export function WalletApp({
   const handleDebtUpdated = useCallback((updates: DebtUpdateItem[]) => {
     setPayload((prev) => {
       if (!prev) return prev;
-      const byId = new Map(
-        updates.map((u) => [u.id.toUpperCase(), u])
-      );
+      const byId = new Map(updates.map((u) => [u.id.toUpperCase(), u]));
       return {
         ...prev,
         debts: prev.debts.map((d) => {
@@ -152,141 +139,42 @@ export function WalletApp({
     });
   }, [payload, month, year]);
 
-  const summary = useMemo(() => {
-    if (!payload) return null;
-
-    let totalExpense = 0;
-    let totalIncome = 0;
-    for (const tx of monthTransactions) {
-      if (tx.type === "Thu nhập") totalIncome += tx.amount;
-      else totalExpense += tx.amount;
-    }
-
-    const todayIso = payload.todayIso;
-    const todayParts = parseDateParts(todayIso);
-    let todayExpense = 0;
-    let todayIncome = 0;
-    for (const tx of payload.transactions) {
-      const isToday =
-        tx.time.startsWith(todayIso) ||
-        (() => {
-          const p = parseDateParts(tx.time);
-          return (
-            Boolean(p && todayParts) &&
-            p!.year === todayParts!.year &&
-            p!.month === todayParts!.month &&
-            p!.day === todayParts!.day
-          );
-        })();
-      if (!isToday) continue;
-      if (tx.type === "Thu nhập") todayIncome += tx.amount;
-      else todayExpense += tx.amount;
-    }
-
-    let totalActiveDebt = 0;
-    let activeDebtCount = 0;
-    for (const d of payload.debts) {
-      if (d.status !== "Đã trả" && d.amount > 0) {
-        totalActiveDebt += d.amount;
-        activeDebtCount += 1;
-      }
-    }
-
-    return {
-      totalExpense,
-      totalIncome,
-      balance: totalIncome - totalExpense,
-      transactionCount: monthTransactions.length,
-      todayExpense,
-      todayIncome,
-      totalActiveDebt,
-      activeDebtCount,
-    };
-  }, [payload, monthTransactions]);
-
-  const years = [year - 1, year, year + 1];
   const defaultDateTime = payload?.nowDateTimeStr ?? initialNowDateTimeStr;
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3.5 px-3 py-3 pb-8 sm:gap-5 sm:px-6 sm:py-5">
-      {/* Responsive Header */}
-      <header className="flex flex-col gap-3 rounded-xl border bg-card p-3.5 shadow-xs sm:p-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground sm:size-10">
-              <Wallet className="size-4 sm:size-5" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="truncate text-base font-bold tracking-tight sm:text-lg">
-                Sổ Chi Tiêu & Công Nợ
-              </h1>
-              <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
-                Nhập thủ công & đồng bộ Google Sheets
-              </p>
-            </div>
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3.5 px-3 py-3 pb-8 sm:gap-4 sm:px-6 sm:py-5">
+      {/* Slim Top Bar */}
+      <header className="flex items-center justify-between gap-2 rounded-xl border bg-card px-3.5 py-2.5 shadow-xs sm:px-4 sm:py-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground sm:size-9">
+            <Wallet className="size-4" />
           </div>
-
-          <div className="flex shrink-0 items-center gap-1 lg:hidden">
-            {payload?.sheetUrl && (
-              <a
-                href={payload.sheetUrl}
-                target="_blank"
-                rel="noreferrer"
-                title="Mở Google Sheet"
-                className="inline-flex size-9 items-center justify-center rounded-lg border bg-background text-foreground transition-colors hover:bg-muted"
-              >
-                <ExternalLink className="size-4" />
-              </a>
-            )}
-            <Button
-              variant="ghost"
-              size="icon-lg"
-              onClick={handleLogout}
-              title="Đăng xuất"
-            >
-              <LogOut className="size-4" />
-            </Button>
-          </div>
+          <h1 className="truncate text-sm font-bold tracking-tight sm:text-base">
+            Sổ Chi Tiêu & Công Nợ
+          </h1>
         </div>
 
-        <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 lg:flex lg:flex-wrap">
-          <Select
-            value={String(month)}
-            onValueChange={(v) => v && setMonth(Number(v))}
-          >
-            <SelectTrigger className="w-full lg:w-28">
-              <SelectValue>{`Tháng ${month}`}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
-                <SelectItem key={m} value={String(m)}>
-                  Tháng {m}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={String(year)}
-            onValueChange={(v) => v && setYear(Number(v))}
-          >
-            <SelectTrigger className="w-full lg:w-24">
-              <SelectValue>{String(year)}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {years.map((y) => (
-                <SelectItem key={y} value={String(y)}>
-                  {y}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {payload?.sheetUrl && (
+            <a
+              href={payload.sheetUrl}
+              target="_blank"
+              rel="noreferrer"
+              title="Mở Google Sheet"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-xs font-medium transition-colors hover:bg-muted"
+            >
+              <ExternalLink className="size-3.5" />
+              <span className="hidden sm:inline">Google Sheet</span>
+            </a>
+          )}
 
           <Button
             variant="outline"
-            className="h-9 px-3 md:h-8"
+            size="sm"
+            className="h-8 px-2.5"
             onClick={() => void refreshFromSheets()}
             disabled={refreshing}
+            title="Làm mới"
           >
             <RefreshCw
               className={`size-3.5 ${refreshing ? "animate-spin" : ""}`}
@@ -294,25 +182,15 @@ export function WalletApp({
             <span className="hidden sm:inline">Làm mới</span>
           </Button>
 
-          {payload?.sheetUrl && (
-            <a
-              href={payload.sheetUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden h-8 items-center gap-1.5 rounded-lg border bg-background px-3 text-xs font-medium transition-colors hover:bg-muted lg:inline-flex"
-            >
-              <ExternalLink className="size-3.5" />
-              <span>Google Sheet</span>
-            </a>
-          )}
-
           <Button
             variant="ghost"
-            className="hidden lg:inline-flex"
+            size="sm"
+            className="h-8 px-2.5"
             onClick={handleLogout}
+            title="Đăng xuất"
           >
             <LogOut className="size-3.5" />
-            <span>Đăng xuất</span>
+            <span className="hidden sm:inline">Đăng xuất</span>
           </Button>
         </div>
       </header>
@@ -335,82 +213,6 @@ export function WalletApp({
         </div>
       )}
 
-      {summary && (
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
-          <Card size="sm" className="sm:py-4">
-            <CardHeader className="flex flex-row items-center justify-between gap-1 pb-0.5">
-              <CardTitle className="truncate text-[11px] font-medium text-muted-foreground sm:text-xs">
-                Chi T{String(month).padStart(2, "0")}/{year}
-              </CardTitle>
-              <ArrowDownRight className="size-3.5 shrink-0 text-rose-500 sm:size-4" />
-            </CardHeader>
-            <CardContent>
-              <div className="truncate font-mono text-base font-bold sm:text-xl lg:text-2xl">
-                {formatAmount(summary.totalExpense)}
-              </div>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">
-                Hôm nay: {formatAmount(summary.todayExpense)}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card size="sm" className="sm:py-4">
-            <CardHeader className="flex flex-row items-center justify-between gap-1 pb-0.5">
-              <CardTitle className="truncate text-[11px] font-medium text-muted-foreground sm:text-xs">
-                Thu T{String(month).padStart(2, "0")}/{year}
-              </CardTitle>
-              <ArrowUpRight className="size-3.5 shrink-0 text-emerald-600 sm:size-4" />
-            </CardHeader>
-            <CardContent>
-              <div className="truncate font-mono text-base font-bold text-emerald-600 sm:text-xl lg:text-2xl">
-                {formatAmount(summary.totalIncome)}
-              </div>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">
-                Hôm nay: {formatAmount(summary.todayIncome)}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card size="sm" className="sm:py-4">
-            <CardHeader className="flex flex-row items-center justify-between gap-1 pb-0.5">
-              <CardTitle className="truncate text-[11px] font-medium text-muted-foreground sm:text-xs">
-                Số dư tháng
-              </CardTitle>
-              <Wallet className="size-3.5 shrink-0 text-primary sm:size-4" />
-            </CardHeader>
-            <CardContent>
-              <div
-                className={`truncate font-mono text-base font-bold sm:text-xl lg:text-2xl ${
-                  summary.balance >= 0 ? "text-emerald-600" : "text-rose-600"
-                }`}
-              >
-                {formatAmount(summary.balance)}
-              </div>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">
-                {summary.transactionCount} giao dịch
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card size="sm" className="sm:py-4">
-            <CardHeader className="flex flex-row items-center justify-between gap-1 pb-0.5">
-              <CardTitle className="truncate text-[11px] font-medium text-muted-foreground sm:text-xs">
-                Nợ chưa trả
-              </CardTitle>
-              <HandCoins className="size-3.5 shrink-0 text-amber-600 sm:size-4" />
-            </CardHeader>
-            <CardContent>
-              <div className="truncate font-mono text-base font-bold text-amber-600 sm:text-xl lg:text-2xl">
-                {formatAmount(summary.totalActiveDebt)}
-              </div>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">
-                {summary.activeDebtCount} khoản đang Nợ
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
       <Tabs defaultValue="transactions" className="w-full">
         <TabsList className="grid h-10 w-full grid-cols-2 sm:inline-flex sm:h-8 sm:w-auto">
           <TabsTrigger value="transactions" className="text-xs sm:text-sm">
@@ -426,7 +228,8 @@ export function WalletApp({
             transactions={monthTransactions}
             month={month}
             year={year}
-            defaultDateTime={defaultDateTime}
+            onMonthChange={setMonth}
+            onYearChange={setYear}
             onAdded={handleTransactionAdded}
             onDeleted={handleTransactionDeleted}
           />

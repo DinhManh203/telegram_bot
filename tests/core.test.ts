@@ -13,7 +13,11 @@ import {
   verifyCredentials,
   verifySessionToken,
 } from "@/lib/auth-token";
-import { HEADERS_DEBT, HEADERS_EXPENSE } from "@/lib/sheets";
+import {
+  HEADERS_DEBT,
+  HEADERS_EXPENSE,
+  parseServiceAccountJson,
+} from "@/lib/sheets";
 
 test("parseAmount handles VND formats cleanly", () => {
   assert.equal(parseAmount(45000), 45000);
@@ -61,6 +65,22 @@ test("Google Sheet headers match expected 6 and 8 columns", () => {
     "Ghi chú",
     "Trạng thái",
   ]);
+});
+
+test("parseServiceAccountJson parses raw, wrapped, and escaped private keys", () => {
+  const sample = JSON.stringify({
+    client_email: "bot@example.iam.gserviceaccount.com",
+    private_key: "LINE1\\nLINE2",
+  });
+  const parsedRaw = parseServiceAccountJson(sample);
+  assert.equal(parsedRaw.client_email, "bot@example.iam.gserviceaccount.com");
+  assert.equal(parsedRaw.private_key, "LINE1\nLINE2");
+
+  const parsedQuoted = parseServiceAccountJson(`'${sample}'`);
+  assert.equal(parsedQuoted.client_email, "bot@example.iam.gserviceaccount.com");
+
+  const doubleEncoded = parseServiceAccountJson(JSON.stringify(sample));
+  assert.equal(doubleEncoded.private_key, "LINE1\nLINE2");
 });
 
 test("normalizePhone normalizes VN formats and rejects invalid input", () => {

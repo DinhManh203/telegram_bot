@@ -10,14 +10,9 @@ export const dynamic = "force-dynamic";
 
 function DashboardSkeleton() {
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3.5 px-3 py-3 sm:gap-5 sm:px-6 sm:py-5">
-      <div className="h-24 animate-pulse rounded-xl border bg-card sm:h-18" />
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
-        <div className="h-22 animate-pulse rounded-xl border bg-card" />
-        <div className="h-22 animate-pulse rounded-xl border bg-card" />
-        <div className="h-22 animate-pulse rounded-xl border bg-card" />
-        <div className="h-22 animate-pulse rounded-xl border bg-card" />
-      </div>
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3.5 px-3 py-3 sm:gap-4 sm:px-6 sm:py-5">
+      <div className="h-14 animate-pulse rounded-xl border bg-card" />
+      <div className="h-32 animate-pulse rounded-xl border bg-card" />
       <div className="h-64 animate-pulse rounded-xl border bg-card" />
     </div>
   );

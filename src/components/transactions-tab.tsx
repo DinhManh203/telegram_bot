@@ -37,20 +37,14 @@ import type { TransactionRecord, TransactionType } from "@/lib/types";
 const PAGE_SIZE = 50;
 
 const TransactionForm = memo(function TransactionForm({
-  defaultDateTime,
   onAdded,
 }: {
-  defaultDateTime: string;
   onAdded: (item: TransactionRecord) => void;
 }) {
   const [formOpen, setFormOpen] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  const [idInput, setIdInput] = useState("");
-  const [timeInput, setTimeInput] = useState(defaultDateTime);
-  const [typeInput, setTypeInput] = useState<TransactionType>("Chi tiêu");
   const [amountInput, setAmountInput] = useState("");
-  const [unitInput, setUnitInput] = useState("VNĐ");
   const [noteInput, setNoteInput] = useState("");
 
   async function handleCreate(e: React.FormEvent) {
@@ -67,11 +61,9 @@ const TransactionForm = memo(function TransactionForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          id: idInput.trim() || undefined,
-          time: timeInput.trim() || undefined,
-          type: typeInput,
+          type: "Chi tiêu",
           amount: amt,
-          unit: unitInput.trim() || "VNĐ",
+          unit: "VNĐ",
           note: noteInput.trim(),
         }),
       });
@@ -84,7 +76,6 @@ const TransactionForm = memo(function TransactionForm({
         return;
       }
       toast.success("Đã lưu dòng mới vào Sổ Chi Tiêu");
-      setIdInput("");
       setAmountInput("");
       setNoteInput("");
       onAdded(data.item);
@@ -99,7 +90,7 @@ const TransactionForm = memo(function TransactionForm({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2 sm:pb-3">
         <CardTitle className="text-sm sm:text-base">
-          Nhập trực tiếp Sổ Chi Tiêu (6 cột)
+          Thêm vào Sổ Chi Tiêu
         </CardTitle>
         <Button
           type="button"
@@ -124,105 +115,46 @@ const TransactionForm = memo(function TransactionForm({
 
       {formOpen && (
         <CardContent>
-          <form onSubmit={handleCreate} className="space-y-3">
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-6">
-              <div className="space-y-1 lg:order-3">
-                <Label htmlFor="tx-type" className="text-xs">
-                  Loại
-                </Label>
-                <Select
-                  value={typeInput}
-                  onValueChange={(v) =>
-                    setTypeInput((v as TransactionType) ?? "Chi tiêu")
-                  }
-                >
-                  <SelectTrigger id="tx-type" className="w-full">
-                    <SelectValue>{typeInput}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Chi tiêu">Chi tiêu</SelectItem>
-                    <SelectItem value="Thu nhập">Thu nhập</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-1 lg:order-4">
-                <Label htmlFor="tx-amount" className="text-xs">
-                  Số tiền *
-                </Label>
-                <Input
-                  id="tx-amount"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  value={amountInput}
-                  onChange={(e) => setAmountInput(e.target.value)}
-                  placeholder="0"
-                  required
-                />
-              </div>
-
-              <div className="col-span-2 space-y-1 lg:col-span-1 lg:order-6">
-                <Label htmlFor="tx-note" className="text-xs">
-                  Mô Tả
-                </Label>
-                <Input
-                  id="tx-note"
-                  value={noteInput}
-                  onChange={(e) => setNoteInput(e.target.value)}
-                  placeholder="Nhập mô tả"
-                />
-              </div>
-
-              <div className="space-y-1 lg:order-5">
-                <Label htmlFor="tx-unit" className="text-xs">
-                  Đơn vị
-                </Label>
-                <Input
-                  id="tx-unit"
-                  value={unitInput}
-                  onChange={(e) => setUnitInput(e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-1 lg:order-2">
-                <Label htmlFor="tx-time" className="text-xs">
-                  Thời Gian
-                </Label>
-                <Input
-                  id="tx-time"
-                  value={timeInput}
-                  onChange={(e) => setTimeInput(e.target.value)}
-                  className="font-mono text-xs"
-                />
-              </div>
-
-              <div className="col-span-2 space-y-1 lg:col-span-1 lg:order-1">
-                <Label htmlFor="tx-id" className="text-xs">
-                  Mã GD
-                </Label>
-                <Input
-                  id="tx-id"
-                  value={idInput}
-                  onChange={(e) => setIdInput(e.target.value)}
-                  placeholder="Tự sinh nếu để trống"
-                  className="font-mono text-xs"
-                />
-              </div>
+          <form
+            onSubmit={handleCreate}
+            className="grid grid-cols-1 items-end gap-2.5 sm:grid-cols-[180px_1fr_auto] sm:gap-3"
+          >
+            <div className="space-y-1">
+              <Label htmlFor="tx-amount" className="text-xs">
+                Số tiền *
+              </Label>
+              <Input
+                id="tx-amount"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                value={amountInput}
+                onChange={(e) => setAmountInput(e.target.value)}
+                placeholder="0"
+                required
+              />
             </div>
 
-            <div className="flex justify-end pt-1">
-              <Button
-                type="submit"
-                className="h-10 w-full sm:h-9 sm:w-auto"
-                disabled={submitting}
-              >
-                <Plus className="size-4" />
-                <span>
-                  {submitting ? "Đang lưu..." : "Thêm dòng vào Sổ Chi Tiêu"}
-                </span>
-              </Button>
+            <div className="space-y-1">
+              <Label htmlFor="tx-note" className="text-xs">
+                Mô Tả
+              </Label>
+              <Input
+                id="tx-note"
+                value={noteInput}
+                onChange={(e) => setNoteInput(e.target.value)}
+                placeholder="Nhập mô tả"
+              />
             </div>
+
+            <Button
+              type="submit"
+              className="h-10 w-full sm:h-8 sm:w-auto"
+              disabled={submitting}
+            >
+              <Plus className="size-4" />
+              <span>{submitting ? "Đang lưu..." : "Thêm vào Sổ Chi Tiêu"}</span>
+            </Button>
           </form>
         </CardContent>
       )}
@@ -234,17 +166,20 @@ export function TransactionsTab({
   transactions,
   month,
   year,
-  defaultDateTime,
+  onMonthChange,
+  onYearChange,
   onAdded,
   onDeleted,
 }: {
   transactions: TransactionRecord[];
   month: number;
   year: number;
-  defaultDateTime: string;
+  onMonthChange: (m: number) => void;
+  onYearChange: (y: number) => void;
   onAdded: (item: TransactionRecord) => void;
   onDeleted: (id: string) => void;
 }) {
+  const years = [year - 1, year, year + 1];
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const [typeFilter, setTypeFilter] = useState<"ALL" | TransactionType>("ALL");
@@ -298,7 +233,7 @@ export function TransactionsTab({
 
   return (
     <div className="space-y-3.5 sm:space-y-4">
-      <TransactionForm defaultDateTime={defaultDateTime} onAdded={onAdded} />
+      <TransactionForm onAdded={onAdded} />
 
       <Card>
         <CardHeader className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -307,8 +242,52 @@ export function TransactionsTab({
             {year} ({filtered.length})
           </CardTitle>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative w-full sm:w-56">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+              <Select
+                value={String(month)}
+                onValueChange={(v) => {
+                  if (v) {
+                    onMonthChange(Number(v));
+                    setVisibleLimit(PAGE_SIZE);
+                  }
+                }}
+              >
+                <SelectTrigger className="w-full sm:w-28">
+                  <SelectValue>{`Tháng ${month}`}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
+                    <SelectItem key={m} value={String(m)}>
+                      Tháng {m}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select
+                value={String(year)}
+                onValueChange={(v) => {
+                  if (v) {
+                    onYearChange(Number(v));
+                    setVisibleLimit(PAGE_SIZE);
+                  }
+                }}
+              >
+                <SelectTrigger className="w-full sm:w-24">
+                  <SelectValue>{String(year)}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {years.map((y) => (
+                    <SelectItem key={y} value={String(y)}>
+                      {y}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="relative w-full sm:w-52">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}

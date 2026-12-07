@@ -65,29 +65,62 @@ const globalForSheets = globalThis as unknown as {
   __sheetFetchInFlight?: Promise<SheetDataCache> | null;
 };
 
+export function parseServiceAccountJson(raw: string): {
+  client_email: string;
+  private_key: string;
+} {
+  let text = raw.trim();
+  if (text.startsWith("'") && text.endsWith("'")) {
+    text = text.slice(1, -1).trim();
+  }
+
+  let parsed: unknown = JSON.parse(text);
+  if (typeof parsed === "string") {
+    parsed = JSON.parse(parsed);
+  }
+  const obj = parsed as { client_email?: string; private_key?: string };
+  if (!obj?.client_email || !obj?.private_key) {
+    throw new Error("JSON Google Service Account thiếu client_email hoặc private_key.");
+  }
+  return {
+    ...obj,
+    client_email: obj.client_email,
+    private_key: obj.private_key.replace(/\\n/g, "\n"),
+  };
+}
+
 function loadServiceAccountCredentials(): {
   client_email: string;
   private_key: string;
 } {
   const cfg = getEnvConfig();
   if (cfg.googleCredentialsJson) {
-    return JSON.parse(cfg.googleCredentialsJson);
+    return parseServiceAccountJson(cfg.googleCredentialsJson);
   }
 
-  const credPath = path.isAbsolute(cfg.googleCredentialsFile)
-    ? cfg.googleCredentialsFile
+  const fileOrJson = cfg.googleCredentialsFile.trim();
+  if (
+    fileOrJson.startsWith("{") ||
+    fileOrJson.startsWith("'{") ||
+    fileOrJson.startsWith('"{')
+  ) {
+    return parseServiceAccountJson(fileOrJson);
+  }
+
+  const credPath = path.isAbsolute(fileOrJson)
+    ? fileOrJson
     : path.resolve(
         /*turbopackIgnore: true*/ process.cwd(),
-        cfg.googleCredentialsFile
+        fileOrJson
       );
 
   if (!fs.existsSync(credPath)) {
     throw new Error(
-      `Không tìm thấy file Google Service Account (${cfg.googleCredentialsFile}) và biến GOOGLE_CREDENTIALS_JSON đang trống.`
+      `Không tìm thấy file Google Service Account (${fileOrJson}) và biến GOOGLE_CREDENTIALS_JSON đang trống.`
     );
   }
 
-  return JSON.parse(fs.readFileSync(credPath, "utf-8"));
+  return parseServiceAccountJson(fs.readFileSync(credPath, "utf-8"));
 }
 
 function extractSpreadsheetIdFromTarget(target: string): string | null {
